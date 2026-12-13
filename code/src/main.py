@@ -27,9 +27,33 @@ from .tools import CampaignDataStore
 console = Console()
 
 
+def _resolve_safe_path(path: Path) -> Path:
+    """Resolve a file path and ensure it stays within the current working directory.
+
+    Prevents path-traversal vulnerabilities before opening files for reading or writing.
+
+    Args:
+        path: Candidate input or output path.
+
+    Returns:
+        Resolved Path guaranteed to reside under `Path.cwd().resolve()`.
+
+    Raises:
+        ValueError: If the resolved path escapes the current working directory.
+    """
+    base_dir = Path.cwd().resolve()
+    resolved_path = path.resolve()
+    if not resolved_path.is_relative_to(base_dir):
+        raise ValueError(
+            f"Blocked path outside workspace directory ({base_dir}): {resolved_path}"
+        )
+    return resolved_path
+
+
 def load_requests(csv_path: Path, limit: int | None = None) -> list[MarketingRequest]:
     """Load and validate marketing requests from a CSV file."""
-    with csv_path.open(encoding="utf-8", newline="") as handle:
+    safe_csv_path = _resolve_safe_path(csv_path)
+    with safe_csv_path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     if limit is not None:
         rows = rows[:limit]
@@ -38,7 +62,8 @@ def load_requests(csv_path: Path, limit: int | None = None) -> list[MarketingReq
 
 def write_output_csv(traces: list[CaseTrace], output_path: Path) -> None:
     """Write validated plans to UTF-8 LF `output.csv` with exact column order."""
-    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+    safe_output_path = _resolve_safe_path(output_path)
+    with safe_output_path.open("w", encoding="utf-8", newline="\n") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(OUTPUT_COLUMNS), lineterminator="\n")
         writer.writeheader()
         for trace in traces:

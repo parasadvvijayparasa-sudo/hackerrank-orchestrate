@@ -14,7 +14,7 @@ if str(CODE_ROOT) not in sys.path:
 
 from src.config import OUTPUT_COLUMNS, SAMPLE_REQUESTS_CSV
 from src.evaluator import evaluate_case
-from src.main import load_requests
+from src.main import load_requests, write_output_csv
 from src.schemas import (
     AllocationItem,
     CampaignPlan,
@@ -139,3 +139,12 @@ def test_zero_denominator_returns_none_not_crash() -> None:
     )
     assert val is None
     assert unit == "USD"
+
+
+def test_file_open_path_traversal_blocked() -> None:
+    """Both load_requests and write_output_csv block paths outside cwd."""
+    outside = Path.cwd().resolve().parent / "outside_test.csv"
+    with pytest.raises(ValueError, match="outside workspace"):
+        load_requests(outside)
+    with pytest.raises(ValueError, match="outside workspace"):
+        write_output_csv([], outside)
