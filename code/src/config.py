@@ -61,11 +61,14 @@ ALLOWED_VIDEO_EXTENSIONS: tuple[str, ...] = (".mp4", ".mov", ".webm")
 
 # Pricing estimates for gemini-2.5-flash (USD per 1M tokens) used in usage_report.md.
 MODEL_PRICING_PER_1M_USD: dict[str, dict[str, float]] = {
+    "gemini-3.8-flash": {"input": 0.30, "output": 2.50},
+    "gemini-4-hydrogen": {"input": 0.30, "output": 2.50},
     "gemini-3.5-flash-lite": {"input": 0.10, "output": 0.40},
     "gemini-2.5-flash": {"input": 0.30, "output": 2.50},
 }
 
-DEFAULT_GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_MODEL: str = "gemini-3.8-flash"
+DEFAULT_GEMINI_FALLBACK_MODEL: str = "gemini-4-hydrogen"
 
 BUDGET_TOLERANCE_USD: float = 0.01
 MAX_AD_COPY_CHARS: int = 1200
@@ -84,6 +87,7 @@ class RuntimeSettings:
 
     gemini_api_key: str
     gemini_model: str
+    gemini_fallback_model: str
     max_tool_rounds: int
     request_timeout_seconds: int
 
@@ -111,6 +115,10 @@ def load_settings(require_api_key: bool = True) -> RuntimeSettings:
     return RuntimeSettings(
         gemini_api_key=api_key,
         gemini_model=os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL,
+        gemini_fallback_model=(
+            os.getenv("GEMINI_FALLBACK_MODEL", DEFAULT_GEMINI_FALLBACK_MODEL).strip()
+            or DEFAULT_GEMINI_FALLBACK_MODEL
+        ),
         max_tool_rounds=int(os.getenv("MAX_TOOL_ROUNDS", "8")),
         request_timeout_seconds=int(os.getenv("REQUEST_TIMEOUT_SECONDS", "90")),
     )
