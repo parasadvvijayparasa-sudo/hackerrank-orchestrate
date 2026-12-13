@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Generated submission artifacts & local traces
+output.csv
+code.zip
+chat_transcript.zip
+agent-trace.zip
+submission-stage/
+agent-trace/
+code/cache/
+code/traces/
+log.txt
