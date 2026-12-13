@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -36,18 +37,18 @@ def _resolve_safe_path(path: Path) -> Path:
         path: Candidate input or output path.
 
     Returns:
-        Resolved Path guaranteed to reside under `Path.cwd().resolve()`.
+        Resolved Path guaranteed to reside under `os.path.realpath(os.getcwd())`.
 
     Raises:
         ValueError: If the resolved path escapes the current working directory.
     """
-    base_dir = Path.cwd().resolve()
-    resolved_path = path.resolve()
-    if not resolved_path.is_relative_to(base_dir):
+    base_dir = os.path.realpath(os.getcwd())
+    resolved = os.path.realpath(str(path))
+    if not resolved.startswith(base_dir + os.sep):
         raise ValueError(
-            f"Blocked path outside workspace directory ({base_dir}): {resolved_path}"
+            f"Blocked path outside workspace directory ({base_dir}): {resolved}"
         )
-    return resolved_path
+    return Path(resolved)
 
 
 def load_requests(csv_path: Path, limit: int | None = None) -> list[MarketingRequest]:

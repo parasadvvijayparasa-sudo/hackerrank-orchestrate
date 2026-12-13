@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import threading
 import time
 from typing import Any, Callable
@@ -65,12 +64,16 @@ Respond ONLY with a valid JSON object matching this exact structure (no markdown
 }
 """
 
-_JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
-
-
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
     """Parse a JSON object from an LLM response, stripping optional code fences."""
-    cleaned = _JSON_FENCE_RE.sub("", (raw_text or "").strip()).strip()
+    cleaned = (
+        (raw_text or "")
+        .strip()
+        .removeprefix("```json")
+        .removeprefix("```")
+        .removesuffix("```")
+        .strip()
+    )
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError:
